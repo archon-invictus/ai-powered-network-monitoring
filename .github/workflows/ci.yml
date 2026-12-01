@@ -78,6 +78,14 @@ jobs:
           fi
           echo "beacon correctly flagged"
 
+      - name: Live monitor path works on a replay
+        run: |
+          packetlens monitor --file corpus/mixed.pcap --speed 100000 \
+            --window 40 --suppress 60 --duration 10 >/tmp/alerts.txt 2>/tmp/stats.txt
+          test -s /tmp/alerts.txt || { echo "::error::monitor produced no alerts"; exit 1; }
+          grep -q "packets=" /tmp/stats.txt || { echo "::error::no stats line"; exit 1; }
+          echo "monitor replay produced alerts and stats"
+
       - name: Benign capture stays quiet
         run: |
           if ! packetlens analyse corpus/benign.pcap --fail-on high >/dev/null; then

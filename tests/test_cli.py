@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from packetlens.cli import main
 
 
@@ -69,3 +71,53 @@ def test_corrupt_capture_exits_two(tmp_path):
     bad = tmp_path / "bad.pcap"
     bad.write_bytes(b"not a pcap at all")
     assert main(["analyse", str(bad)]) == 2
+
+
+# --- monitor -----------------------------------------------------------------
+
+
+def test_monitor_replay_emits_alerts(beacon_pcap, capsys):
+    code = main(
+        [
+            "monitor", "--file", str(beacon_pcap),
+            "--speed", "100000", "--window", "50", "--duration", "10",
+        ]
+    )
+    captured = capsys.readouterr()
+    assert code == 0
+    assert "NET101" in captured.out
+    assert "packets=" in captured.err
+
+
+def test_monitor_jsonl_output(beacon_pcap, tmp_path: Path):
+    out = tmp_path / "alerts.jsonl"
+    main(
+        [
+            "monitor", "--file", str(beacon_pcap), "--speed", "100000",
+            "--window", "50", "--format", "jsonl", "--out", str(out), "--duration", "10",
+        ]
+    )
+    lines = [line for line in out.read_text().splitlines() if line.strip()]
+    assert lines
+    assert json.loads(lines[0])["detector"] == "NET101"
+
+
+def test_monitor_missing_file_exits_two(tmp_path):
+    assert main(["monitor", "--file", str(tmp_path / "nope.pcap")]) == 2
+
+
+def test_monitor_requires_a_source():
+    with pytest.raises(SystemExit):
+        main(["monitor"])
+
+
+def test_monitor_reports_stats(beacon_pcap, capsys):
+    main(
+        [
+            "monitor", "--file", str(beacon_pcap), "--speed", "100000",
+            "--window", "50", "--duration", "10",
+        ]
+    )
+    err = capsys.readouterr().err
+    assert "windows=" in err
+    assert "suppressed=" in err

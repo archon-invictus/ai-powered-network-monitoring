@@ -15,16 +15,25 @@ import socket
 import struct
 from collections.abc import Iterator
 from pathlib import Path
+from typing import BinaryIO
 
 from packetlens.models import Packet
 
-__all__ = ["PcapError", "read_pcap", "dns_qname", "packet_count"]
+__all__ = [
+    "PcapError",
+    "read_pcap",
+    "read_pcap_stream",
+    "decode_frame",
+    "dns_qname",
+    "packet_count",
+    "LINKTYPE_ETHERNET",
+]
 
 _MAGIC_US = 0xA1B2C3D4
 _MAGIC_NS = 0xA1B23C4D
 _MAGIC_PCAPNG = b"\x0a\x0d\x0d\x0a"
 
-_LINK_ETHERNET = 1
+LINKTYPE_ETHERNET = 1
 _LINK_RAW = 101
 _LINK_LINUX_SLL = 113
 
@@ -46,49 +55,61 @@ class PcapError(ValueError):
 def read_pcap(path: str | Path) -> Iterator[Packet]:
     """Yield packets from a classic pcap file."""
     with open(path, "rb") as handle:
-        header = handle.read(24)
-        if len(header) < 24:
-            raise PcapError(f"{path}: file too short to be a pcap capture")
+        yield from read_pcap_stream(handle)
 
-        magic = header[:4]
-        if magic == _MAGIC_PCAPNG:
-            raise PcapError(
-                f"{path}: pcapng is not supported. Convert first:\n"
-                "  editcap -F pcap in.pcapng out.pcap"
-            )
 
-        if struct.unpack("<I", magic)[0] in (_MAGIC_US, _MAGIC_NS):
-            endian, nano = "<", struct.unpack("<I", magic)[0] == _MAGIC_NS
-        elif struct.unpack(">I", magic)[0] in (_MAGIC_US, _MAGIC_NS):
-            endian, nano = ">", struct.unpack(">I", magic)[0] == _MAGIC_NS
-        else:
-            raise PcapError(f"{path}: unrecognised pcap magic {magic.hex()}")
+def read_pcap_stream(handle: BinaryIO) -> Iterator[Packet]:
+    """Yield packets from an open pcap stream.
 
-        linktype = struct.unpack(endian + "I", header[20:24])[0]
-        divisor = 1_000_000_000 if nano else 1_000_000
+    Takes a file object rather than a path so the same parser serves
+    ``tcpdump -w - | packetlens monitor --stdin``.
+    """
+    header = handle.read(24)
+    if len(header) < 24:
+        raise PcapError("stream too short to be a pcap capture")
 
-        while True:
-            record = handle.read(16)
-            if len(record) < 16:
-                break
-            ts_sec, ts_frac, incl_len, orig_len = struct.unpack(endian + "IIII", record)
-            data = handle.read(incl_len)
-            if len(data) < incl_len:
-                break
+    magic = header[:4]
+    if magic == _MAGIC_PCAPNG:
+        raise PcapError(
+            "pcapng is not supported. Convert first:\n"
+            "  editcap -F pcap in.pcapng out.pcap"
+        )
 
-            timestamp = ts_sec + ts_frac / divisor
-            packet = _decode(data, timestamp, linktype, max(orig_len, incl_len))
-            if packet is not None:
-                yield packet
+    if struct.unpack("<I", magic)[0] in (_MAGIC_US, _MAGIC_NS):
+        endian, nano = "<", struct.unpack("<I", magic)[0] == _MAGIC_NS
+    elif struct.unpack(">I", magic)[0] in (_MAGIC_US, _MAGIC_NS):
+        endian, nano = ">", struct.unpack(">I", magic)[0] == _MAGIC_NS
+    else:
+        raise PcapError(f"unrecognised pcap magic {magic.hex()}")
+
+    linktype = struct.unpack(endian + "I", header[20:24])[0]
+    divisor = 1_000_000_000 if nano else 1_000_000
+
+    while True:
+        record = handle.read(16)
+        if len(record) < 16:
+            break
+        ts_sec, ts_frac, incl_len, orig_len = struct.unpack(endian + "IIII", record)
+        data = handle.read(incl_len)
+        if len(data) < incl_len:
+            break
+
+        timestamp = ts_sec + ts_frac / divisor
+        packet = decode_frame(data, timestamp, linktype, max(orig_len, incl_len))
+        if packet is not None:
+            yield packet
 
 
 def packet_count(path: str | Path) -> int:
     return sum(1 for _ in read_pcap(path))
 
 
-def _decode(data: bytes, timestamp: float, linktype: int, length: int) -> Packet | None:
+def decode_frame(
+    data: bytes, timestamp: float, linktype: int, length: int
+) -> Packet | None:
+    """Decode one link-layer frame. Shared by file, stdin and live capture."""
     try:
-        if linktype == _LINK_ETHERNET:
+        if linktype == LINKTYPE_ETHERNET:
             return _from_ethernet(data, timestamp, length)
         if linktype == _LINK_RAW:
             return _from_ip(data, 0, timestamp, length)

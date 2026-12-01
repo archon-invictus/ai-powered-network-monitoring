@@ -1,14 +1,17 @@
 # packetlens
 
-**Network anomaly detection over packet captures — with measured detection quality.**
+**AI-powered network monitoring — capture live traffic, score it continuously, and report with
+measured detection quality.**
 
-Reads a `.pcap`, reconstructs flows, runs five detectors, and reports what it found with the
-evidence to check it by hand. Zero dependencies: the pcap parser, the flow reconstruction and
-the Isolation Forest are all implemented in this repository.
+Captures from a live interface or reads a `.pcap`, reconstructs flows, runs five detectors, and
+reports what it found with the evidence to check it by hand. Zero dependencies: the pcap parser,
+the flow reconstruction and the Isolation Forest are all implemented in this repository.
 
 ```bash
 pip install packetlens
-packetlens analyse capture.pcap --explain
+
+sudo packetlens monitor --iface eth0     # live, continuous alerting
+packetlens analyse capture.pcap --explain # offline, full report
 ```
 
 ---
@@ -59,6 +62,43 @@ real network, so these figures are an upper bound, not a claim about your traffi
 
 ---
 
+## Live monitoring
+
+`monitor` watches a moving window of traffic and alerts as it goes:
+
+```
+$ sudo packetlens monitor --iface eth0
+
+[HIGH    ] NET101  Periodic beaconing detected
+           Flow shows 9 packets at a near-constant interval of 10.0s (CV 0.005).
+           evidence: cv=0.005 mean_interval=9.99s packets=9 duration=79.9s
+           flow: 10.0.0.50:49152 -> 203.0.113.9:443
+
+packets=457 windows=5 alerts=4 suppressed=2 expired_flows=157
+```
+
+Three things make this different from running `analyse` in a loop, and each exists because the
+naive version fails:
+
+- **A flow table with idle expiry** — a live capture never ends, so flows must be retired or
+  memory grows without bound.
+- **Windowed analysis** — detectors run over the last window, not everything since start-up, so
+  a beacon that stopped an hour ago is not reported forever.
+- **Alert suppression** — the same beacon is detected every window; without de-duplication the
+  console becomes unreadable within a minute.
+
+No root? Pipe a capture instead:
+
+```bash
+sudo tcpdump -i eth0 -w - | packetlens monitor --stdin
+packetlens monitor --file capture.pcap --speed 100   # replay for tuning
+```
+
+Detail, tuning advice and the live-mode anomaly threshold are in
+[docs/MONITORING.md](docs/MONITORING.md).
+
+---
+
 ## What it finds
 
 | ID | Detector | Signal | Severity |
@@ -101,14 +141,29 @@ and a model pointing at the same thing is a much stronger signal than either alo
 
 ```bash
 packetlens analyse <capture.pcap> [options]
+packetlens monitor (--iface IF | --file PCAP | --stdin) [options]
 packetlens detectors
 packetlens evaluate <corpus-dir>
 
+analyse options
   --format text,md,json   output formats (default: text)
   --out DIR               directory for file output (default: reports)
   --max-packets N         stop after N packets
   --explain               print a written summary
   --fail-on SEV           exit non-zero at or above SEV (default: high)
+
+monitor options
+  --iface IF              capture live (needs CAP_NET_RAW)
+  --file PCAP             replay a capture
+  --stdin                 read a pcap stream from stdin
+  --window N              seconds per analysis window (default: 30)
+  --idle N                drop flows idle longer than N (default: 60)
+  --suppress N            re-alert the same flow after N seconds (default: 300)
+  --anomaly-threshold F   Isolation Forest score to alert (default: 0.80)
+  --host H / --port P     restrict which traffic is analysed
+  --format text|jsonl     alert output (default: text)
+  --out FILE              append alerts to a file
+  --duration N            stop after N seconds
 ```
 
 ### Exit codes
@@ -125,10 +180,12 @@ packetlens evaluate <corpus-dir>
 
 ```
 pcap.py      classic .pcap → Packet (Ethernet, raw IP, Linux SLL; both byte orders)
+sources.py   file · stdin · timed replay · live AF_PACKET capture
 flows.py     Packet → Flow (bidirectional 5-tuple)
 features.py  Flow → 10 numeric features (shape, not volume)
 detectors/   beaconing · portscan · dnstunnel · exfil · isolation
-engine.py    one pass, every detector over the same flow set
+engine.py    offline: one pass, every detector over the flow set
+monitor.py   live: windowed analysis, flow expiry, alert suppression
 evaluate.py  labelled corpus → precision / recall / F1 per detector
 explain.py   findings → narrative (template, or injected LLM)
 ```
@@ -169,7 +226,7 @@ Stated plainly:
 
 - [ ] TCP flag tracking (real SYN/FIN semantics, better scan detection)
 - [ ] Per-destination baselining instead of one global population
-- [ ] Streaming mode for live capture via `tcpdump -w -`
+- [x] Live capture, stdin streaming and windowed monitoring
 - [ ] JA3 fingerprints for encrypted-traffic classification
 - [ ] Time-series change-point detection for slow-and-low scans
 
