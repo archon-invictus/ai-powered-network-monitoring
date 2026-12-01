@@ -4,8 +4,8 @@ import struct
 
 import pytest
 
-from packetlens.pcap import PcapError, dns_qname, packet_count, read_pcap
-from packetlens.synth import dns_query, tcp_frame, write_pcap
+from ainm.pcap import PcapError, dns_qname, packet_count, read_pcap
+from ainm.synth import dns_query, tcp_frame, write_pcap
 
 
 def test_reads_generated_capture(benign_pcap):

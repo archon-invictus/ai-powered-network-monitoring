@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from packetlens.pcap import PcapError
-from packetlens.sources import (
+from ainm.pcap import PcapError
+from ainm.sources import (
     CaptureError,
     LiveCaptureSource,
     PcapFileSource,

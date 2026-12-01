@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from packetlens.detectors import ALL_DETECTORS, Detector, DetectorContext
-from packetlens.flows import build_flows
-from packetlens.models import Report
-from packetlens.pcap import PcapError, read_pcap
+from ainm.detectors import ALL_DETECTORS, Detector, DetectorContext
+from ainm.flows import build_flows
+from ainm.models import Report
+from ainm.pcap import PcapError, read_pcap
 
 __all__ = ["analyse", "analyse_packets"]
 

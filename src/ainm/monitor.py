@@ -19,9 +19,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from packetlens.detectors import ALL_DETECTORS, Detector
-from packetlens.detectors.base import DetectorContext
-from packetlens.models import Finding, Flow, Packet, Report, flow_key
+from ainm.detectors import ALL_DETECTORS, Detector
+from ainm.detectors.base import DetectorContext
+from ainm.models import Finding, Flow, Packet, Report, flow_key
 
 __all__ = ["Monitor", "MonitorConfig", "FlowTable"]
 

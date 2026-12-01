@@ -1,7 +1,7 @@
 """Explainer implementations — the LLM is injected, never required."""
 
-from packetlens.explain import LlmExplainer, TemplateExplainer, build_prompt
-from packetlens.models import Finding, Report, Severity
+from ainm.explain import LlmExplainer, TemplateExplainer, build_prompt
+from ainm.models import Finding, Report, Severity
 
 
 def _report(*findings: Finding) -> Report:

@@ -7,8 +7,8 @@ groups by source rather than looking at flows in isolation.
 
 from __future__ import annotations
 
-from packetlens.detectors.base import Detector, DetectorContext
-from packetlens.models import Finding, Severity
+from ainm.detectors.base import Detector, DetectorContext
+from ainm.models import Finding, Severity
 
 __all__ = ["PortScanDetector"]
 

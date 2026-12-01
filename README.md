@@ -1,4 +1,6 @@
-# packetlens
+# ai-powered-network-monitoring
+
+**Install:** `pip install ai-powered-network-monitoring` · **Command:** `ainm`
 
 **AI-powered network monitoring — capture live traffic, score it continuously, and report with
 measured detection quality.**
@@ -8,10 +10,10 @@ reports what it found with the evidence to check it by hand. Zero dependencies: 
 the flow reconstruction and the Isolation Forest are all implemented in this repository.
 
 ```bash
-pip install packetlens
+pip install ai-powered-network-monitoring
 
-sudo packetlens monitor --iface eth0     # live, continuous alerting
-packetlens analyse capture.pcap --explain # offline, full report
+sudo ainm monitor --iface eth0     # live, continuous alerting
+ainm analyse capture.pcap --explain # offline, full report
 ```
 
 ---
@@ -39,7 +41,7 @@ vibes. The repo ships a labelled corpus and scores itself against it:
 
 ```bash
 python examples/generate_pcap.py --out corpus
-packetlens evaluate corpus
+ainm evaluate corpus
 ```
 
 ```
@@ -67,7 +69,7 @@ real network, so these figures are an upper bound, not a claim about your traffi
 `monitor` watches a moving window of traffic and alerts as it goes:
 
 ```
-$ sudo packetlens monitor --iface eth0
+$ sudo ainm monitor --iface eth0
 
 [HIGH    ] NET101  Periodic beaconing detected
            Flow shows 9 packets at a near-constant interval of 10.0s (CV 0.005).
@@ -90,8 +92,8 @@ naive version fails:
 No root? Pipe a capture instead:
 
 ```bash
-sudo tcpdump -i eth0 -w - | packetlens monitor --stdin
-packetlens monitor --file capture.pcap --speed 100   # replay for tuning
+sudo tcpdump -i eth0 -w - | ainm monitor --stdin
+ainm monitor --file capture.pcap --speed 100   # replay for tuning
 ```
 
 Detail, tuning advice and the live-mode anomaly threshold are in
@@ -115,7 +117,7 @@ Detail in [docs/DETECTORS.md](docs/DETECTORS.md), evaluation method in
 ### Example output
 
 ```
-$ packetlens analyse beacon.pcap --explain
+$ ainm analyse beacon.pcap --explain
 
 packets   : 378
 flows     : 41
@@ -140,10 +142,10 @@ and a model pointing at the same thing is a much stronger signal than either alo
 ## Usage
 
 ```bash
-packetlens analyse <capture.pcap> [options]
-packetlens monitor (--iface IF | --file PCAP | --stdin) [options]
-packetlens detectors
-packetlens evaluate <corpus-dir>
+ainm analyse <capture.pcap> [options]
+ainm monitor (--iface IF | --file PCAP | --stdin) [options]
+ainm detectors
+ainm evaluate <corpus-dir>
 
 analyse options
   --format text,md,json   output formats (default: text)

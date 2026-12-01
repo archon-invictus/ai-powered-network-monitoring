@@ -5,13 +5,13 @@ traffic and alerts as it goes.
 
 ```bash
 # live capture (needs CAP_NET_RAW)
-sudo packetlens monitor --iface eth0
+sudo ainm monitor --iface eth0
 
 # or without root, by piping
-sudo tcpdump -i eth0 -w - | packetlens monitor --stdin
+sudo tcpdump -i eth0 -w - | ainm monitor --stdin
 
 # replay a capture at speed, for demos and tuning
-packetlens monitor --file capture.pcap --speed 100 --window 30
+ainm monitor --file capture.pcap --speed 100 --window 30
 ```
 
 ## Why it is not just `analyse` in a loop
@@ -70,7 +70,7 @@ Text by default:
 Or JSONL for shipping to a SIEM:
 
 ```bash
-packetlens monitor --iface eth0 --format jsonl --out alerts.jsonl
+ainm monitor --iface eth0 --format jsonl --out alerts.jsonl
 ```
 
 ```json
@@ -86,7 +86,7 @@ cheaper than filtering findings afterwards and keeps the anomaly model focused o
 the traffic you care about.
 
 ```bash
-packetlens monitor --iface eth0 --host 10.0.0.50 --port 443
+ainm monitor --iface eth0 --host 10.0.0.50 --port 443
 ```
 
 ## Permissions
@@ -94,7 +94,7 @@ packetlens monitor --iface eth0 --host 10.0.0.50 --port 443
 Live capture uses `AF_PACKET` and needs `CAP_NET_RAW`. Two ways:
 
 ```bash
-sudo packetlens monitor --iface eth0
+sudo ainm monitor --iface eth0
 
 # or grant it to the interpreter once
 sudo setcap cap_net_raw+ep $(readlink -f $(which python3))

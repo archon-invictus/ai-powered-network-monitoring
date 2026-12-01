@@ -15,15 +15,15 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from packetlens import __version__
-from packetlens.detectors import ALL_DETECTORS
-from packetlens.engine import analyse
-from packetlens.evaluate import evaluate_corpus, render_evaluation
-from packetlens.explain import TemplateExplainer
-from packetlens.models import Finding, Report, Severity
-from packetlens.monitor import Monitor, MonitorConfig
-from packetlens.report import RENDERERS
-from packetlens.sources import (
+from ainm import __version__
+from ainm.detectors import ALL_DETECTORS
+from ainm.engine import analyse
+from ainm.evaluate import evaluate_corpus, render_evaluation
+from ainm.explain import TemplateExplainer
+from ainm.models import Finding, Report, Severity
+from ainm.monitor import Monitor, MonitorConfig
+from ainm.report import RENDERERS
+from ainm.sources import (
     CaptureError,
     LiveCaptureSource,
     ReplaySource,
@@ -35,10 +35,10 @@ _FORMATS = ("text", "md", "json")
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="packetlens",
+        prog="ainm",
         description="Network anomaly detection over packet captures.",
     )
-    parser.add_argument("--version", action="version", version=f"packetlens {__version__}")
+    parser.add_argument("--version", action="version", version=f"ainm {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     analyse_cmd = sub.add_parser("analyse", help="analyse a pcap capture")

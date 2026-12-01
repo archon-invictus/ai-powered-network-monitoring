@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from packetlens.cli import main
+from ainm.cli import main
 
 
 def test_analyse_benign_exits_zero(benign_pcap, capsys):
@@ -31,7 +31,7 @@ def test_markdown_report_is_written(beacon_pcap, tmp_path: Path):
 def test_json_report_is_valid(beacon_pcap, tmp_path: Path):
     main(["analyse", str(beacon_pcap), "--format", "json", "--out", str(tmp_path)])
     payload = json.loads(next(tmp_path.glob("*.json")).read_text())
-    assert payload["tool"]["name"] == "packetlens"
+    assert payload["tool"]["name"] == "ainm"
     assert payload["findings"]
 
 

@@ -5,15 +5,15 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from packetlens import __version__
-from packetlens.models import Report, Severity
+from ainm import __version__
+from ainm.models import Report, Severity
 
 __all__ = ["render_text", "render_markdown", "render_json", "RENDERERS"]
 
 
 def render_text(report: Report) -> str:
     lines: list[str] = []
-    lines.append("packetlens analysis")
+    lines.append("ainm analysis")
     lines.append(f"source    : {report.source}")
     lines.append(f"packets   : {report.packets}")
     lines.append(f"flows     : {report.flows}")
@@ -113,7 +113,7 @@ def render_markdown(report: Report) -> str:
 
 def render_json(report: Report) -> str:
     payload: dict[str, Any] = {
-        "tool": {"name": "packetlens", "version": __version__},
+        "tool": {"name": "ainm", "version": __version__},
         "source": report.source,
         "packets": report.packets,
         "flows": report.flows,

@@ -18,8 +18,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import BinaryIO, Protocol
 
-from packetlens.models import Packet
-from packetlens.pcap import LINKTYPE_ETHERNET, decode_frame, read_pcap, read_pcap_stream
+from ainm.models import Packet
+from ainm.pcap import LINKTYPE_ETHERNET, decode_frame, read_pcap, read_pcap_stream
 
 __all__ = [
     "CaptureError",
@@ -57,7 +57,7 @@ class PcapFileSource:
 class StdinPcapSource:
     """Read a pcap stream from a pipe.
 
-    Usage: ``tcpdump -i eth0 -w - | packetlens monitor --stdin``
+    Usage: ``tcpdump -i eth0 -w - | ainm monitor --stdin``
     """
 
     def __init__(self, stream: BinaryIO | None = None) -> None:
@@ -151,7 +151,7 @@ class LiveCaptureSource:
             "Either run as root, or grant the capability to your interpreter:\n"
             "  sudo setcap cap_net_raw+ep $(readlink -f $(which python3))\n"
             "You can also pipe a capture instead:\n"
-            f"  sudo tcpdump -i {self.interface} -w - | packetlens monitor --stdin"
+            f"  sudo tcpdump -i {self.interface} -w - | ainm monitor --stdin"
         )
 
     def __repr__(self) -> str:

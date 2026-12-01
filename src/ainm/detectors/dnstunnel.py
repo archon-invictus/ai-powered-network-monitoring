@@ -11,9 +11,9 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 
-from packetlens.detectors.base import Detector, DetectorContext
-from packetlens.models import Finding, Severity
-from packetlens.pcap import dns_qname
+from ainm.detectors.base import Detector, DetectorContext
+from ainm.models import Finding, Severity
+from ainm.pcap import dns_qname
 
 __all__ = ["DnsTunnelDetector", "shannon_entropy", "base_domain"]
 

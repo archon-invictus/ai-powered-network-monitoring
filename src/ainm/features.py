@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import statistics
 
-from packetlens.models import Flow
+from ainm.models import Flow
 
 __all__ = ["FEATURE_NAMES", "flow_features", "mean", "stdev"]
 

@@ -17,7 +17,7 @@ import random
 import string
 from pathlib import Path
 
-from packetlens.synth import dns_frame, tcp_frame, write_pcap
+from ainm.synth import dns_frame, tcp_frame, write_pcap
 
 __all__ = [
     "BENIGN_HOSTS",

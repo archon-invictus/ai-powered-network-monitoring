@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import statistics
 
-from packetlens.detectors.base import Detector, DetectorContext
-from packetlens.models import Finding, Flow, Severity
+from ainm.detectors.base import Detector, DetectorContext
+from ainm.models import Finding, Flow, Severity
 
 __all__ = ["BeaconingDetector"]
 
@@ -81,6 +81,6 @@ def is_beacon(flow: Flow) -> bool:
 
 
 def _single(flow: Flow):  # noqa: ANN001
-    from packetlens.models import Report
+    from ainm.models import Report
 
     return DetectorContext(flows=[flow], report=Report(source="memory"))

@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from packetlens.models import Flow, Packet, flow_key
+from ainm.models import Flow, Packet, flow_key
 
 __all__ = ["build_flows", "FlowsBySource"]
 

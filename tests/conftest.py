@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from packetlens.corpus import build_corpus
+from ainm.corpus import build_corpus
 
 
 @pytest.fixture(scope="session")

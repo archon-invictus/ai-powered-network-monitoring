@@ -1,8 +1,8 @@
 """Continuous monitoring: windowing, expiry and alert suppression."""
 
-from packetlens.detectors import BeaconingDetector
-from packetlens.models import Finding, Packet
-from packetlens.monitor import FlowTable, Monitor, MonitorConfig
+from ainm.detectors import BeaconingDetector
+from ainm.models import Finding, Packet
+from ainm.monitor import FlowTable, Monitor, MonitorConfig
 
 
 def _beacon(count: int = 20, interval: float = 10.0) -> list[Packet]:
@@ -156,7 +156,7 @@ def test_empty_flush_is_safe():
 
 
 def test_anomaly_threshold_filters_low_scores():
-    from packetlens.detectors import IsolationDetector
+    from ainm.detectors import IsolationDetector
 
     alerts: list[Finding] = []
     monitor = Monitor(
@@ -174,7 +174,7 @@ def test_anomaly_threshold_filters_low_scores():
 
 
 def test_anomalies_per_window_are_capped():
-    from packetlens.detectors import IsolationDetector
+    from ainm.detectors import IsolationDetector
 
     alerts: list[Finding] = []
     monitor = Monitor(

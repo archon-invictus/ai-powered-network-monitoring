@@ -4,10 +4,10 @@ import random
 
 import pytest
 
-from packetlens.detectors import IsolationDetector, IsolationForest
-from packetlens.detectors.base import DetectorContext
-from packetlens.engine import analyse
-from packetlens.models import Report
+from ainm.detectors import IsolationDetector, IsolationForest
+from ainm.detectors.base import DetectorContext
+from ainm.engine import analyse
+from ainm.models import Report
 
 # Isolation Forest needs a population to be meaningful: with a handful of points
 # the trees are only a couple of levels deep and every path length is identical.

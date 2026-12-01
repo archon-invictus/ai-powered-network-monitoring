@@ -17,9 +17,9 @@ from __future__ import annotations
 import math
 import random
 
-from packetlens.detectors.base import Detector, DetectorContext
-from packetlens.features import FEATURE_NAMES, flow_features
-from packetlens.models import Finding, Severity
+from ainm.detectors.base import Detector, DetectorContext
+from ainm.features import FEATURE_NAMES, flow_features
+from ainm.models import Finding, Severity
 
 __all__ = ["IsolationForest", "IsolationDetector"]
 

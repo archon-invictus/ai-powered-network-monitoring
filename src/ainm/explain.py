@@ -18,7 +18,7 @@ import json
 from collections.abc import Callable
 from typing import Protocol
 
-from packetlens.models import Report, Severity
+from ainm.models import Report, Severity
 
 __all__ = ["Explainer", "TemplateExplainer", "LlmExplainer", "build_prompt"]
 

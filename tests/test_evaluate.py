@@ -2,7 +2,7 @@
 
 import json
 
-from packetlens.evaluate import evaluate_corpus, render_evaluation
+from ainm.evaluate import evaluate_corpus, render_evaluation
 
 
 def test_evaluation_runs_over_the_corpus(corpus):

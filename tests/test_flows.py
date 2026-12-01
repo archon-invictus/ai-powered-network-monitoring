@@ -2,9 +2,9 @@
 
 import pytest
 
-from packetlens.features import FEATURE_NAMES, flow_features
-from packetlens.flows import build_flows
-from packetlens.models import Flow, Packet
+from ainm.features import FEATURE_NAMES, flow_features
+from ainm.flows import build_flows
+from ainm.models import Flow, Packet
 
 
 def _packet(ts, src, dst, sport, dport, size=100, proto="TCP"):

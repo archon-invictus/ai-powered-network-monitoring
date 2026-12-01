@@ -15,8 +15,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from packetlens.detectors import ALL_DETECTORS, Detector
-from packetlens.engine import analyse
+from ainm.detectors import ALL_DETECTORS, Detector
+from ainm.engine import analyse
 
 __all__ = ["DetectorScore", "EvaluationResult", "evaluate_corpus", "render_evaluation"]
 

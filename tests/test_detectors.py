@@ -2,15 +2,15 @@
 
 import pytest
 
-from packetlens.detectors import (
+from ainm.detectors import (
     BeaconingDetector,
     DnsTunnelDetector,
     ExfiltrationDetector,
     PortScanDetector,
 )
-from packetlens.detectors.dnstunnel import base_domain, shannon_entropy
-from packetlens.engine import analyse
-from packetlens.models import Severity
+from ainm.detectors.dnstunnel import base_domain, shannon_entropy
+from ainm.engine import analyse
+from ainm.models import Severity
 
 
 def _fire(pcap, detector) -> list:

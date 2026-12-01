@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import BinaryIO
 
-from packetlens.models import Packet
+from ainm.models import Packet
 
 __all__ = [
     "PcapError",
@@ -62,7 +62,7 @@ def read_pcap_stream(handle: BinaryIO) -> Iterator[Packet]:
     """Yield packets from an open pcap stream.
 
     Takes a file object rather than a path so the same parser serves
-    ``tcpdump -w - | packetlens monitor --stdin``.
+    ``tcpdump -w - | ainm monitor --stdin``.
     """
     header = handle.read(24)
     if len(header) < 24:

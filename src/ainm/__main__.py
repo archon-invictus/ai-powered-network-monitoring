@@ -1,4 +1,4 @@
-from packetlens.cli import main
+from ainm.cli import main
 
 if __name__ == "__main__":
     raise SystemExit(main())
