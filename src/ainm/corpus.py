@@ -100,7 +100,7 @@ def exfil_traffic(start: float, megabytes: float = 2.0) -> list[tuple[float, byt
 
     for index in range(packets_needed):
         packets.append(
-            (start + index * 0.1, tcp_frame("10.0.0.70", "45.33.32.156", 51000, 443, chunk))
+            (start + index * 0.1, tcp_frame("10.0.0.70", "198.51.100.66", 51000, 443, chunk))
         )
 
     return packets
