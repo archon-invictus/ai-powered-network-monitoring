@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Test
+        run: pytest -q
+
+  evaluation:
+    # Regression guard: if a threshold change degrades detection quality,
+    # this job fails and the documented metrics must be updated with it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Generate corpus
+        run: python examples/generate_pcap.py --out corpus
+
+      - name: Evaluate
+        run: |
+          packetlens evaluate corpus | tee evaluation.txt
+          python - <<'PY'
+          import re, sys
+
+          text = open("evaluation.txt").read()
+          match = re.search(r"^overall\s+all detectors\s+\d+\s+\d+\s+\d+\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)", text, re.M)
+          if not match:
+              sys.exit("could not parse overall metrics")
+          precision, recall, f1 = (float(x) for x in match.groups())
+          print(f"overall precision={precision} recall={recall} f1={f1}")
+          if f1 < 0.80:
+              sys.exit(f"F1 {f1} regressed below the 0.80 floor")
+          if precision < 0.85:
+              sys.exit(f"precision {precision} regressed below the 0.85 floor")
+          print("detection quality within expected bounds")
+          PY
+
+      - name: Analyse a capture and assert it is flagged
+        run: |
+          if packetlens analyse corpus/beacon.pcap --fail-on high >/dev/null; then
+            echo "::error::beacon capture was not flagged"
+            exit 1
+          fi
+          echo "beacon correctly flagged"
+
+      - name: Benign capture stays quiet
+        run: |
+          if ! packetlens analyse corpus/benign.pcap --fail-on high >/dev/null; then
+            echo "::error::benign capture produced a HIGH finding"
+            exit 1
+          fi
+          echo "benign capture is clean"
